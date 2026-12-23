@@ -214,9 +214,10 @@ https builds for judging; sample pages are `noindex`). Any static host works.
 index.html / styles.css / app.js   the app (left runs, main gates, right verdict)
 core.js                            pure logic: parser, hash, contrast, scans, verdict
 runner.js                          iframe driving + gates G1-G13, executed twice
+harness.js                         injected instrumentation (external file: CSP-safe)
 render.js                          shared report rendering (app, reader, panel)
-report.html                        standalone report reader, same UI
-samples/                           spec.md, sample-clean.html, sample-broken.html
+report.html / report.js            standalone report reader, same UI
+samples/                           spec.md + sample-clean/sample-broken (.html/.css/.js)
 extension/                         DevTools panel (manifest, devtools, panel)
 tests/core.test.js                 Node unit tests
 docs/screenshots/                  proof screenshots from a real run

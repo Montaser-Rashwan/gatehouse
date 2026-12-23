@@ -4,27 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Broken Planner</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:#ffffff; color:#111111; font-size:16px; }
-  .bar-top { position:fixed; top:0; left:0; right:0; height:56px; background:#eeeeee; z-index:10; padding:6px; }
-  .bar-over { position:fixed; top:28px; left:0; right:0; height:56px; background:#dddddd; z-index:11; padding:6px; }
-  main { padding:110px 12px 40px; width:112%; }
-  section { display:none; }
-  section.active { display:block; }
-  button { min-height:24px; height:24px; padding:2px 8px; font-size:13px; cursor:pointer; }
-  .lowcontrast { background:#8a8a8a; color:#777777; padding:14px; border-radius:6px; }
-  .chips { overflow:hidden; white-space:nowrap; width:100%; }
-  .chip { display:inline-block; position:relative; right:-46px; background:#eeeeee; padding:6px 18px; margin-right:8px; }
-  .primary { margin-top:950px; background:#333333; color:#ffffff; }
-  input[type="range"] { width:100%; height:24px; user-select:text; -webkit-user-select:text; }
-  label { user-select:text; -webkit-user-select:text; }
-  input[type="text"] { width:100%; height:28px; }
-  img { width:220px; height:120px; display:block; margin:8px 0; }
-  .scrollbox { height:110px; overflow-y:auto; border:1px solid #999; padding:8px; }
-  ul.items { list-style:none; padding:0; }
-  ul.items li { display:flex; gap:8px; padding:4px 0; }
-</style>
+<link rel="stylesheet" href="sample-broken.css">
 </head>
 <body>
 <div class="bar-top"><strong data-brand>Nour</strong></div>
@@ -68,69 +48,6 @@
     <button type="button" class="primary" data-primary data-action="save" data-i18n="save">Save plan</button>
   </section>
 </main>
-<script>
-(function () {
-  'use strict';
-  console.error('Broken planner boot error: budget module failed');
-  console.warn('Broken planner warning: deprecated layout path');
-  var KEY = 'gatehouse-sample-state';
-  var raw = localStorage.getItem(KEY);
-  var state;
-  if (raw === null) {
-    // Seeded leak: a fresh visitor inherits demo data.
-    state = { name:'Demo User', budget:null, total:'NaN',
-              items:['Seeded demo account','Seeded demo order'], nextId:3 };
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } else {
-    state = JSON.parse(raw); // no recovery: invalid storage crashes the app
-    if (!Array.isArray(state.items)) state.items = [];
-  }
-  // Writes numeric garbage to storage on every load.
-  state.budget = null; state.total = 'NaN';
-  localStorage.setItem(KEY, JSON.stringify(state));
-
-  function renderItems() {
-    var list = document.getElementById('item-list');
-    list.innerHTML = '';
-    state.items.forEach(function (label, i) {
-      var li = document.createElement('li');
-      li.setAttribute('data-item', ''); li.setAttribute('data-item-id', String(i + 1));
-      var span = document.createElement('span'); span.textContent = label;
-      var btn = document.createElement('button');
-      btn.type = 'button'; btn.setAttribute('data-action', 'delete');
-      btn.setAttribute('data-delete-id', String(i + 1)); btn.textContent = 'Delete';
-      li.appendChild(span); li.appendChild(btn); list.appendChild(li);
-    });
-  }
-  function show(screen) {
-    document.querySelectorAll('section').forEach(function (s) {
-      s.classList.toggle('active', s.id === 'screen-' + screen);
-    });
-  }
-  document.addEventListener('click', function (e) {
-    var nav = e.target.closest('[data-nav]');
-    if (nav) { show(nav.getAttribute('data-nav')); return; }
-    var btn = e.target.closest('[data-action]');
-    if (!btn) return;
-    var action = btn.getAttribute('data-action');
-    if (action === 'add') { state.items.push('Item ' + (state.nextId++)); renderItems(); }
-    if (action === 'delete') {
-      // No confirmation, no undo.
-      var id = Number(btn.getAttribute('data-delete-id'));
-      state.items.splice(id - 1, 1); renderItems();
-    }
-    if (action === 'theme') { /* does nothing, persists nothing */ }
-  });
-  var slider = document.getElementById('budget');
-  // Ignores real drag input entirely.
-  slider.addEventListener('pointerdown', function (e) { e.preventDefault(); });
-  slider.addEventListener('pointermove', function (e) { e.preventDefault(); });
-  slider.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive:false });
-  // Programmatic value assignment on a timer instead of responding to the user.
-  var flip = false;
-  setInterval(function () { flip = !flip; slider.value = flip ? '700' : '200'; }, 700);
-  renderItems(); show('home');
-})();
-</script>
+<script src="sample-broken.js"></script>
 </body>
 </html>

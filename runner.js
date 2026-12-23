@@ -17,25 +17,14 @@
   const RTL = ['ar', 'he', 'fa', 'ur'];
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
+  // The harness is an external same-origin file, never an inline script:
+  // the srcdoc iframe inherits this page's CSP (script-src 'self'), so an
+  // inline harness would be blocked and locale/console instrumentation lost.
+  const HARNESS_URL = new URL('harness.js', window.location.href).href;
   function harnessScript(locale, injectLocale) {
-    return '<script>(function(){' +
-      'window.__GH_LOG=[];' +
-      (injectLocale && locale ? 'window.__GH_LOCALE=' + JSON.stringify(locale) + ';' : '') +
-      'var seed=123456789;Math.random=function(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};' +
-      '["error","warn"].forEach(function(level){var orig=console[level].bind(console);' +
-      'console[level]=function(){try{window.__GH_LOG.push({kind:"console",level:level,' +
-      'message:Array.prototype.map.call(arguments,function(a){return String(a&&a.message||a);}).join(" ")});}catch(e){}orig.apply(null,arguments);};});' +
-      'window.addEventListener("error",function(e){' +
-      'if(e.target&&e.target!==window&&(e.target.src||e.target.href)){' +
-      'window.__GH_LOG.push({kind:"network",level:"error",message:"resource failed: "+(e.target.src||e.target.href)});}' +
-      'else if(e.message){window.__GH_LOG.push({kind:"exception",level:"error",message:String(e.message)});}},true);' +
-      'window.addEventListener("unhandledrejection",function(e){' +
-      'window.__GH_LOG.push({kind:"rejection",level:"error",message:String(e.reason&&e.reason.message||e.reason)});});' +
-      'if(window.fetch){var of=window.fetch;window.fetch=function(){var args=arguments;' +
-      'return of.apply(this,args).then(function(r){if(!r.ok)window.__GH_LOG.push({kind:"network",level:"error",' +
-      'message:"fetch "+r.status+" "+String(args[0])});return r;},function(err){' +
-      'window.__GH_LOG.push({kind:"network",level:"error",message:"fetch failed "+String(args[0])});throw err;});};}' +
-      '})();<\/script>';
+    const loc = injectLocale && locale
+      ? ' data-locale="' + String(locale).replace(/"/g, '&quot;') + '"' : '';
+    return '<script src="' + HARNESS_URL.replace(/"/g, '&quot;') + '"' + loc + '><\/script>';
   }
 
   async function runGatehouse(opts, onProgress) {
