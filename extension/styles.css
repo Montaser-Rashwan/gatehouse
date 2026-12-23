@@ -1,0 +1,61 @@
+:root{
+  --bg:#12110F; --surface:#1B1916; --line:#2E2A24; --text:#EDE7DA; --muted:#A79E8C;
+  --pass:#5E8C61; --fail:#C4573F; --not-run:#B08A3E; --accent:#C08A4E; --radius:10px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+header.top{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header.top h1{font-size:19px;margin:0;letter-spacing:.02em}
+header.top .sub{color:var(--muted)}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr) 380px;gap:0;align-items:start}
+@media (max-width:1180px){.layout{grid-template-columns:280px minmax(0,1fr)}.col-right{grid-column:1/-1}}
+@media (max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
+.col{padding:14px 16px;min-width:0}
+.col-left{border-inline-end:1px solid var(--line)}
+.col-right{border-inline-start:1px solid var(--line);position:sticky;top:0}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 8px}
+h2:first-child{margin-top:0}
+label{display:block;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],textarea,select{width:100%;background:var(--surface);color:var(--text);
+  border:1px solid var(--line);border-radius:var(--radius);padding:9px 10px;font:inherit}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;min-height:150px}
+button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);
+  padding:9px 14px;font:inherit;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#12110F;font-weight:700;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.mono,pre,code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.measured{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:10px 0}
+.run-item{display:block;width:100%;text-align:start;margin:6px 0}
+.run-item .meta{color:var(--muted);font-size:12.5px}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid currentColor;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.PASS{color:var(--pass)} .chip.FAIL{color:var(--fail)} .chip.NOT-RUN{color:var(--not-run)}
+.chip.INCOMPLETE{color:var(--not-run)}
+.gate-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.gate-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px}
+.gate-card .name{color:var(--muted);font-size:12.5px;margin-top:4px}
+table.checks{width:100%;border-collapse:collapse}
+table.checks th,table.checks td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:start;vertical-align:top}
+table.checks th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+details.evidence{margin-top:6px}
+details.evidence summary{cursor:pointer;color:var(--accent)}
+details.evidence pre{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px;overflow:auto;max-height:340px;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+details.evidence img{max-width:100%;border:1px solid var(--line);border-radius:var(--radius);margin-top:8px}
+.fix{color:var(--text)} .fix b{color:var(--fail)}
+.muted{color:var(--muted)}
+pre.verdict{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px;overflow:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.frame-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;max-height:540px}
+iframe#target{display:block;border:0;background:#fff}
+.plan-list{margin:6px 0;padding-inline-start:18px}
+.status{color:var(--accent);min-height:21px}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 10px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-all}
+</style>
+
+#spec-version{word-break:break-all}

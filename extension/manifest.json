@@ -1,0 +1,1 @@
+{"description":"Run Gatehouse gates against the inspected page. NOT-RUN is never a pass.","devtools_page":"devtools.html","manifest_version":3,"name":"Gatehouse DevTools","permissions":[],"version":"1.0.0"}

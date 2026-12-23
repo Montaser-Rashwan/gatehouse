@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Gatehouse panel</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Gatehouse</h1>
+  <span class="sub">Inspected-page gates via chrome.devtools.inspectedWindow.eval. NOT-RUN is never a pass.</span>
+</header>
+<div class="layout" style="grid-template-columns:340px minmax(0,1fr) 380px">
+  <aside class="col col-left">
+    <h2>Spec</h2>
+    <label for="spec-text">Spec (Markdown)</label>
+    <textarea id="spec-text" spellcheck="false"></textarea>
+    <div class="row">
+      <button type="button" id="run-panel" class="primary">Run gates on inspected page</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <p class="muted">The panel measures the page as it currently is, at its current viewport and
+      locale. Gates that need other viewports/locales, reloads, storage clearing or destructive
+      flows are NOT-RUN here with the reason recorded; run those in the standalone Gatehouse
+      against a same-origin build. A panel verdict can therefore be FAIL or INCOMPLETE, and
+      PASS only if every gate genuinely executed.</p>
+  </aside>
+  <main class="col col-main">
+    <h2>Report</h2>
+    <div id="report"><p class="muted">No panel run yet.</p></div>
+  </main>
+  <aside class="col col-right">
+    <h2>Verdict</h2>
+    <pre class="verdict" id="verdict">No verdict yet.</pre>
+    <div class="row"><button type="button" id="copy-verdict" disabled>Copy verdict</button></div>
+    <h2>Spec version</h2>
+    <p class="mono measured" id="spec-version">—</p>
+  </aside>
+</div>
+<script src="core.js"></script>
+<script src="render.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
