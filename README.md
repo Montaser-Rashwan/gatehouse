@@ -164,8 +164,64 @@ after editing the root versions:
 cp core.js render.js styles.css extension/
 ```
 
+
+## Command-line runner (any origin, no extension)
+
+`cli/gatehouse-cli.js` drives a real Chrome over the DevTools protocol, so a build on
+any origin is judged with no extension and no same-origin requirement. It reuses the
+gate code in `gates.js` (the same phases the standalone app runs) and `core.js` (the
+same verdict rules); it owns only navigation, viewport emulation, storage clearing and
+screenshots. The gates run against the page's own DOM, styles, storage and console.
+
+```bash
+node cli/gatehouse-cli.js --url https://example.com --spec cli/specs/nasaq.spec.md \
+  --viewports 390x844,1440x900 --locales ar,en --executions 2 --out out/example
+```
+
+- node 22 and `google-chrome` on the PATH, or `CHROME_PATH` pointing at a Chrome
+  binary; nothing to install. Chrome is launched
+  headless with a remote-debugging port and spoken to over the built-in WebSocket.
+- `harness.js`, `core.js` and `gates.js` are injected before the page's own scripts on
+  every load (`Page.addScriptToEvaluateOnNewDocument`), so console/error capture, the
+  seeded RNG and the gate code are present in the target document itself.
+- Storage is cleared with the app gone (`about:blank` first), because a client-rendered
+  build can flush its state on unload and write it straight back after a clear.
+- Screenshots are compositor pixels (`Page.captureScreenshot`, PNG) written to
+  `<out>/screenshots/`. The app's own driver keeps its DOM-render SVG artifact.
+- Writes `<out>/<report-id>.json` (full report), `<out>/<report-id>.verdict.txt`,
+  `<out>/summary.txt` (verdict, gate table, every NOT-RUN with its reason) and prints
+  the same summary.
+
+Spec keys the CLI uses beyond the sample format (all optional, all measured, none
+assumed):
+
+```markdown
+## Navigation
+- back: [aria-label="Back"]           # the build's own back control
+## Locales
+- setup-en: [aria-label="Skip"]>[aria-label="English"]>[aria-label="Start"]
+- toggle-en: [aria-label="English"]   # the build's own language control
+```
+
+`setup-<locale>` is a `>`-separated tap path run after each load to put the build into
+that locale through its own UI; `toggle-<locale>` names the control itself for the
+locale-persistence check. A screen's `nav=` may also be a `>`-separated path, and the
+runner retries a path once from `back` when the build is sitting on a pushed screen.
+
 ## Honesty limits — read this before trusting a verdict
 
+- **Gates whose spec input is absent are NOT-RUN, not FAIL.** No declared theme toggle,
+  empty state, item list or locale control means that facet cannot be measured; the
+  reason is recorded. A declared control that is missing from the DOM is still a FAIL.
+- **A single-screen app has no DOM screen order to measure.** When fewer than two spec
+  screens are in the DOM at once, G1's order check is NOT-RUN with that reason; it is
+  never inferred from the spec.
+- **Text over a photo, and an ARIA slider with no `aria-valuenow`, are not judged.**
+  Contrast skips elements whose backdrop is image pixels (counted in the evidence), and
+  G2 reports NOT-RUN for a slider that exposes no numeric value to measure.
+- **The repeated-phrase rule counts identical 4-word phrases in rendered text.** A data
+  list that repeats its row labels (a budget table, a set of room cards) trips it; that
+  is a known false positive for list-heavy screens, recorded with the exact phrases.
 - **Cross-origin builds cannot be driven from a standalone page.** Gatehouse fetches
   the build and drives its DOM in an instrumented iframe, so the build must be
   same-origin or CORS-readable. If it cannot be read, every gate is NOT-RUN with the
@@ -208,6 +264,13 @@ storage scan and placeholder scan.
 Static site; `vercel.json` ships security headers (CSP allows framing/fetching
 https builds for judging; sample pages are `noindex`). Any static host works.
 
+## Running it from GitHub Actions
+
+`.github/workflows/gatehouse.yml` is a `workflow_dispatch` job: give it a build URL and
+it runs the CLI on `ubuntu-latest` with the runner's own Chrome (`CHROME_PATH`), writes
+the verdict into the run summary and uploads `out/` as an artifact. It needs no server
+and no secret; the repo must be checked out, so the workflow lives in the repo.
+
 ## Layout
 
 ```text
@@ -219,6 +282,9 @@ render.js                          shared report rendering (app, reader, panel)
 report.html / report.js            standalone report reader, same UI
 samples/                           spec.md + sample-clean/sample-broken (.html/.css/.js)
 extension/                         DevTools panel (manifest, devtools, panel)
+gates.js                           the thirteen gates, shared by the app and the CLI
+cli/gatehouse-cli.js               command-line runner: real Chrome over DevTools
+cli/specs/nasaq.spec.md            example spec for a single-screen app
 tests/core.test.js                 Node unit tests
 docs/screenshots/                  proof screenshots from a real run
 ```
