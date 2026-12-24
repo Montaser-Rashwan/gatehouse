@@ -22,6 +22,12 @@ on:
         required: false
         default: ar,en
         type: string
+  # A workflow_dispatch only registers once this file is on the default branch, so
+  # the branch and its pull request carry the same check: the repo's own clean
+  # sample, judged by the repo's own spec. Dispatch with a url to judge a real build.
+  pull_request:
+  push:
+    branches: [gatehouse-cli]
 
 permissions:
   contents: read
@@ -41,13 +47,21 @@ jobs:
       - name: Check Chrome
         run: /usr/bin/google-chrome-stable --version
 
+      # With no dispatch inputs there is no build to judge, so serve the repo's own
+      # clean sample and let the same gates judge it.
+      - name: Serve the repo's own sample
+        run: |
+          python3 -m http.server 8080 &
+          sleep 1
+          curl -sf http://127.0.0.1:8080/samples/sample-clean.html > /dev/null
+
       - name: Run the gates
         env:
           CHROME_PATH: /usr/bin/google-chrome-stable
-          GH_URL: ${{ inputs.url }}
-          GH_SPEC: ${{ inputs.spec }}
-          GH_VIEWPORTS: ${{ inputs.viewports }}
-          GH_LOCALES: ${{ inputs.locales }}
+          GH_URL: ${{ inputs.url || 'http://127.0.0.1:8080/samples/sample-clean.html' }}
+          GH_SPEC: ${{ inputs.spec || 'samples/spec.md' }}
+          GH_VIEWPORTS: ${{ inputs.viewports || '390x844,1440x900' }}
+          GH_LOCALES: ${{ inputs.locales || 'ar,en' }}
         run: |
           node cli/gatehouse-cli.js \
             --url "$GH_URL" \
@@ -55,6 +69,16 @@ jobs:
             --viewports "$GH_VIEWPORTS" \
             --locales "$GH_LOCALES" \
             --out out/run
+
+      - name: Fail unless the verdict is PASS
+        if: always()
+        run: |
+          if [ -f out/run/summary.txt ] && head -1 out/run/summary.txt | grep -qx PASS; then
+            echo "Verdict: PASS"
+          else
+            echo "Verdict: $(head -1 out/run/summary.txt 2>/dev/null || echo 'no summary')"
+            exit 1
+          fi
 
       - name: Verdict in the run summary
         if: always()
