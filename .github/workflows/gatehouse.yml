@@ -73,10 +73,10 @@ jobs:
       - name: Fail unless the verdict is PASS
         if: always()
         run: |
-          if [ -f out/run/summary.txt ] && head -1 out/run/summary.txt | grep -qx PASS; then
+          if [ -f out/run/summary.txt ] && grep -qx 'state: PASS' out/run/summary.txt; then
             echo "Verdict: PASS"
           else
-            echo "Verdict: $(head -1 out/run/summary.txt 2>/dev/null || echo 'no summary')"
+            echo "Verdict: $(grep -m1 '^state: ' out/run/summary.txt 2>/dev/null || echo 'no summary')"
             exit 1
           fi
 
