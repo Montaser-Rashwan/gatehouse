@@ -112,6 +112,9 @@ function injectedSource(plan, locale, opts) {
   const gates = fs.readFileSync(path.join(ROOT, 'gates.js'), 'utf8');
   const envInit = `
 window.__GH_HOST_BRIDGE__ = true;
+// The build reads the locale the driver was asked for. The app's iframe driver
+// passes it on the harness tag; here it has to be set before the page's scripts run.
+window.__GH_LOCALE = ${JSON.stringify(locale)};
 window.__ghPending = {};
 window.__ghSeq = 0;
 window.__ghResolve = function (id, json) {
