@@ -1,0 +1,77 @@
+name: Gatehouse
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Build URL to judge
+        required: true
+        type: string
+      spec:
+        description: Spec file path in this repo
+        required: false
+        default: cli/specs/nasaq.spec.md
+        type: string
+      viewports:
+        description: Comma-separated viewports, width x height
+        required: false
+        default: 390x844,1440x900
+        type: string
+      locales:
+        description: Comma-separated locale pair, primary first
+        required: false
+        default: ar,en
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gatehouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # The runner image ships Google Chrome; the runner reads CHROME_PATH so it does
+      # not depend on a `google-chrome` binary being on PATH.
+      - name: Check Chrome
+        run: /usr/bin/google-chrome-stable --version
+
+      - name: Run the gates
+        env:
+          CHROME_PATH: /usr/bin/google-chrome-stable
+          GH_URL: ${{ inputs.url }}
+          GH_SPEC: ${{ inputs.spec }}
+          GH_VIEWPORTS: ${{ inputs.viewports }}
+          GH_LOCALES: ${{ inputs.locales }}
+        run: |
+          node cli/gatehouse-cli.js \
+            --url "$GH_URL" \
+            --spec "$GH_SPEC" \
+            --viewports "$GH_VIEWPORTS" \
+            --locales "$GH_LOCALES" \
+            --out out/run
+
+      - name: Verdict in the run summary
+        if: always()
+        run: |
+          if [ -f out/run/summary.txt ]; then
+            {
+              echo '```'
+              cat out/run/summary.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No summary was written: the runner did not reach a verdict.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gatehouse-report
+          path: out/
+          if-no-files-found: warn
