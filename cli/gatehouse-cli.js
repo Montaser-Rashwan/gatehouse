@@ -114,7 +114,9 @@ function injectedSource(plan, locale, opts) {
 window.__GH_HOST_BRIDGE__ = true;
 // The build reads the locale the driver was asked for. The app's iframe driver
 // passes it on the harness tag; here it has to be set before the page's scripts run.
-window.__GH_LOCALE = ${JSON.stringify(locale)};
+// Only while the origin has no storage: a locale the page itself saved must win on
+// reload, or the persistence gate measures the driver instead of the build.
+try { if (!window.localStorage.length) window.__GH_LOCALE = ${JSON.stringify(locale)}; } catch (e) {}
 window.__ghPending = {};
 window.__ghSeq = 0;
 window.__ghResolve = function (id, json) {
