@@ -90,6 +90,7 @@
       screens: [], controls: [], locales: [], viewports: DEFAULT_VIEWPORTS.slice(),
       destructive: [], persistence: { keys: [], firstRun: null, firstRunItems: null, item: null, add: null, themeToggle: null },
       images: { photo: null }, emptyState: null, primary: null, tokens: {},
+      localeSetup: {}, localeToggles: {}, back: null,
       expectedWarnings: [], raw: String(text || '')
     };
     let section = '';
@@ -111,6 +112,11 @@
       } else if (section.startsWith('locale')) {
         if (key === 'primary' || key === 'secondary') plan.locales.push(rest.split(/\s+/)[0]);
         else if (key === 'pair') plan.locales = rest.split(/[/,\s]+/).filter(Boolean);
+        // A build that switches language through its own control instead of a forced
+        // locale: "setup-ar: <tap> > <tap>" is the tap path to that control, and
+        // "toggle-ar: <selector>" names the control itself.
+        else if (key.startsWith('setup-')) plan.localeSetup[key.slice(6)] = head.split('>').map(x => x.trim()).filter(Boolean);
+        else if (key.startsWith('toggle-')) plan.localeToggles[key.slice(7)] = head;
       } else if (section.startsWith('viewport')) {
         const m = rest.match(/(\d+)x(\d+)/);
         if (m) {
@@ -131,6 +137,8 @@
         if (key === 'photo') plan.images.photo = head;
       } else if (section.startsWith('empty')) {
         if (key === 'empty') plan.emptyState = { selector: head, screen: attrs.screen || null, next: attrs.next || null };
+      } else if (section.startsWith('nav')) {
+        if (key === 'back') plan.back = head;
       } else if (section.startsWith('primary')) {
         if (key === 'primary') plan.primary = { selector: head, screen: attrs.screen || null };
       } else if (section.startsWith('design') || section.startsWith('token')) {
@@ -252,7 +260,12 @@
       if (m) hits.push({ token: p.id, context: s.slice(Math.max(0, m.index - 24), m.index + m[0].length + 24) });
     }
     // repeated phrase: same 4+ word phrase occurring 3+ times
-    const words = s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
+    // Single letters and bare numbers are formatting, not copy: Arabic currency such as
+    // "ر.س." breaks into one-letter tokens and a price list would otherwise look like a
+    // repeated phrase. Only real words count toward repetition.
+    const words = s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
+      .filter(w => w.length > 1 && !/^[0-9\u0660-\u0669\u06f0-\u06f9\u066b\u066c.,]+$/.test(w))
+      .filter(w => !/^(usd|eur|gbp|sar|aed|egp|kwd|qar|omr|bhd|jod|mad|tnd|dzd|lyd|iqd|try|inr|jpy|cny)$/i.test(w));
     const counts = {};
     for (let i = 0; i + 4 <= words.length; i++) {
       const phrase = words.slice(i, i + 4).join(' ');
